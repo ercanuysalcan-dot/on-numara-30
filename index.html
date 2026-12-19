@@ -67,6 +67,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <div class="row" id="cpActs" style="display:none">
 <button class="gh" id="copyBtn" type="button">Kopyala</button>
 <button class="gh" id="csvBtn" type="button">Excel (CSV) indir</button>
+<button class="gh" id="addBtn" type="button">+ Kolon ekle</button>
 <button class="gh" id="regenBtn" type="button">Yeniden üret</button>
 </div>
 <div class="cols" id="cpCols"></div>
@@ -152,8 +153,9 @@ function passF(c){
   const odd=s.filter(x=>x%2).length,low=s.filter(x=>x<=40).length,b31=s.filter(x=>x<=31).length;
   return odd>=3&&odd<=7&&low>=3&&low<=7&&cons<=2&&Math.max(...dec)<=3&&b31<=6;
 }
-function generate(n,filt){
-  const used=Array(81).fill(0),cols=[];
+function generate(n,filt,prev){
+  const used=Array(81).fill(0),cols=(prev||[]).map(c=>c.slice()),start=cols.length;
+  cols.forEach(c=>c.forEach(x=>used[x]++));
   for(let k=0;k<n;k++){
     let best=null,bs=1e9;
     for(let t=0;t<60;t++){
@@ -168,7 +170,7 @@ function generate(n,filt){
     }
     best.forEach(x=>used[x]++);cols.push(best.sort((a,b)=>a-b));
   }
-  return cols;
+  return cols.slice(start);
 }
 
 /* UI: kupon */
@@ -186,7 +188,7 @@ function showCoupon(no){
   const d=drawOf(no),set=d?new Set(d[2]):null;
   const pr=parseFloat(cp.price)||0;
   $('cpInfo').textContent=`Çekiliş ${no} • ${cp.cols.length} kolon • ${new Set(cp.cols.flat()).size}/80 numara kullanıldı`+(pr?` • maliyet ${money(pr*cp.cols.length)}`:'')+(d?' • sonuç girildi':'');
-  $('cpActs').style.display='flex';$('regenBtn').style.display=d?'none':'';
+  $('cpActs').style.display='flex';$('regenBtn').style.display=d?'none':'';$('addBtn').style.display=d?'none':'';
   $('cpCols').innerHTML=cp.cols.map((c,i)=>{const h=set?c.filter(x=>set.has(x)).length:null;const w=h!==null&&(h>=6||h===0);return `<div class="col${w?' w':''}"><b>${i+1}</b><span>${c.map(x=>`<i class="${set&&set.has(x)?'y':''}">${x}</i>`).join('')}</span><em>${h===null?'':h+' bildi'}</em></div>`}).join('');
 }
 function makeCoupon(no){
@@ -194,7 +196,10 @@ function makeCoupon(no){
   S.coupons[no]={cols:generate(n,S.fOn!==false),price:S.price||'',prize:'',created:Date.now()};save();
 }
 $('genBtn').addEventListener('click',()=>{if(!S.coupons[cur.no]){makeCoupon(cur.no);toast(`${S.coupons[cur.no].cols.length} kolon üretildi`);renderHist()}showCoupon(cur.no);$('cpCols').scrollIntoView({behavior:'smooth',block:'start'})});
-$('regenBtn').addEventListener('click',()=>{if(shown==null||drawOf(shown))return;makeCoupon(shown);showCoupon(shown);renderHist();toast('Kolonlar yeniden üretildi')});
+$('addBtn').addEventListener('click',()=>{if(shown==null||drawOf(shown))return;const cp=S.coupons[shown];const room=Math.max(0,200-cp.cols.length);if(!room){toast('En fazla 200 kolon olabilir');return}
+  const v=prompt(`Çekiliş ${shown} kuponuna kaç kolon eklensin? (mevcut ${cp.cols.length}, en fazla ${room})`,String(Math.min(S.nCols||30,room)));if(v===null)return;const n=parseInt(v);if(!n||n<1){toast('Geçerli bir sayı gir');return}
+  const add=generate(Math.min(n,room),S.fOn!==false,cp.cols);const from=cp.cols.length+1;cp.cols=cp.cols.concat(add);save();showCoupon(shown);renderHist();toast(`${add.length} kolon eklendi (Kolon ${from}–${cp.cols.length})`)});
+$('regenBtn').addEventListener('click',()=>{if(shown==null||drawOf(shown))return;if(!confirm('Bu kuponun TÜM kolonları değişecek. Oynadıysan bayideki kolonlarla uyuşmaz. Devam edilsin mi?'))return;makeCoupon(shown);showCoupon(shown);renderHist();toast('Kolonlar yeniden üretildi')});
 $('copyBtn').addEventListener('click',async()=>{const cp=S.coupons[shown];if(!cp)return;const t=`On Numara çekiliş ${shown}\n`+cp.cols.map((c,i)=>`${i+1}) ${c.join(' ')}`).join('\n');try{await navigator.clipboard.writeText(t);toast('Kolonlar kopyalandı')}catch(e){prompt('Kopyala:',t)}});
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 $('csvBtn').addEventListener('click',()=>{const cp=S.coupons[shown];if(!cp)return;const d=drawOf(shown),set=d?new Set(d[2]):null;
