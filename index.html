@@ -355,14 +355,14 @@ $('btRun').addEventListener('click',()=>{
 });
 function showBt(res,T,m,R){
   const f=(v,d=2)=>v.toFixed(d).replace('.',','),name={karma:'Karma (sıcak/soğuk)',dengeli:'Dengeli (uygulama)',rastgele:'Rastgele'};
-  const ci=(a,b)=>{const d=a.map((x,i)=>x-b[i]),n=d.length,mu=d.reduce((s,x)=>s+x,0)/n,sd=Math.sqrt(d.reduce((s,x)=>s+(x-mu)**2,0)/(n-1)),e=1.96*sd/Math.sqrt(n);return [mu,mu-e,mu+e]};
+  const ci=a=>{const d=a.map(x=>x-2.75),n=d.length,mu=d.reduce((s,x)=>s+x,0)/n,sd=Math.sqrt(d.reduce((s,x)=>s+(x-mu)**2,0)/(n-1)),e=1.96*sd/Math.sqrt(n);return [mu,mu-e,mu+e]};
   const sh={karma:'Karma',dengeli:'Dengeli',rastgele:'Rastgele'};const row=k=>{const o=res[k],dd=o.dist;return `<tr><td><b>${sh[k]}</b></td><td>${dd[0]}</td><td>${dd[1]}</td><td>${dd[2]}</td><td>${dd[3]}</td><td>${dd[4]}</td><td>${dd.slice(5).reduce((a,b)=>a+b,0)}</td><td><b>${f(o.sum/o.cnt)}</b></td><td>${o.max}</td></tr>`};
-  const verdict=(k)=>{const [mu,lo,hi]=ci(res[k].per,res.rastgele.per);const sig=lo>0?'<span class="pos">rastgeleden anlamlı şekilde iyi</span>':hi<0?'<span class="neg">rastgeleden anlamlı şekilde kötü</span>':'rastgeleden <b>ayırt edilemiyor</b>';
-    return `<p style="margin:6px 0"><b>${name[k]}</b> − Rastgele: ${mu>=0?'+':''}${f(mu,3)} sayı/kolon (%95 güven aralığı ${f(lo,3)} … ${f(hi,3)}) → ${sig}</p>`};
+  const verdict=k=>{const o=res[k],[mu,lo,hi]=ci(o.per);const sig=lo>0?'<span class="pos">beklentiden anlamlı şekilde yüksek</span>':hi<0?'<span class="neg">beklentiden anlamlı şekilde düşük</span>':'beklentiden <b>ayırt edilemiyor</b>';
+    return `<p style="margin:6px 0"><b>${name[k]}:</b> ${f(o.sum/o.cnt)} → beklentiden ${mu>=0?'+':''}${f(mu,3)} sayı/kolon (%95 güven aralığı ${f(lo,3)} … ${f(hi,3)}) → ${sig}</p>`};
   $('btOut').innerHTML=`<p class="mut" style="margin:0">${T} çekiliş test edildi • yöntem başına ${T*m*R} kolon (${m} kolon × ${R} tekrar) • beklenen ortalama 2,75</p>
 <div class="scroll" style="margin-top:8px"><table id="btT"><tr><th>Yöntem</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5+</th><th>Ort.</th><th>En iyi</th></tr>${['karma','dengeli','rastgele'].map(row).join('')}</table></div>
-${verdict('karma')}${verdict('dengeli')}
-<p class="mut">Güven aralığı sıfırı kapsıyorsa fark tesadüften ayırt edilemez. Testi tekrar çalıştırınca sonuçlar biraz değişir; bu rastgeleliğin doğası. Ağırlıkları değiştirip deneyebilirsin, ama çok deneyip en iyisini seçmek de tesadüfen iyi görünen bir ayar bulmaya yol açar.</p>`;
+<p class="mut" style="margin:8px 0 0">Her yöntem, kolon başına kesin beklenti olan <b>2,75</b> ile karşılaştırılır (10 × 22/80):</p>${verdict('karma')}${verdict('dengeli')}${verdict('rastgele')}
+<p class="mut">Güven aralığı sıfırı kapsıyorsa fark tesadüften ayırt edilemez. Üç karşılaştırma yapıldığı için arada bir yöntem tesadüfen "anlamlı" görünebilir; tekrar çalıştırınca kayboluyorsa şanstır. Testi tekrar çalıştırınca sonuçlar biraz değişir; bu rastgeleliğin doğası. Ağırlıkları değiştirip deneyebilirsin, ama çok deneyip en iyisini seçmek de tesadüfen iyi görünen bir ayar bulmaya yol açar.</p>`;
 }
 
 /* ayarlar */
