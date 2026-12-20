@@ -198,20 +198,26 @@ function passF(c){
 }
 function generate(n,filt,prev){
   const used=Array(81).fill(0),cols=(prev||[]).map(c=>c.slice()),start=cols.length;
+  const seen=new Set(cols.map(c=>c.slice().sort((a,b)=>a-b).join()));
   cols.forEach(c=>c.forEach(x=>used[x]++));
   for(let k=0;k<n;k++){
-    let best=null,bs=1e9;
-    for(let t=0;t<60;t++){
-      // en az kullanılan numaralardan seç
+    let best=null,bs=1e9,ok=0;
+    // en az kullanılan numaralardan seç; filtreye uymayan ve daha önce üretilmiş kolonlar hiç değerlendirilmez
+    for(let t=0;t<1000&&ok<25;t++){
       const order=shuf(Array.from({length:80},(_,i)=>i+1)).sort((a,b)=>used[a]-used[b]);
       const pool=order.slice(0,Math.min(80,22+t%20));
-      const c=shuf(pool.slice()).slice(0,10);
-      if(filt&&!passF(c)&&t<59)continue;
+      const c=shuf(pool.slice()).slice(0,10).sort((a,b)=>a-b);
+      if(filt&&!passF(c))continue;
+      if(seen.has(c.join()))continue;
+      ok++;
       const set=new Set(c);let mo=0;for(const p of cols){let o=0;for(const x of p)if(set.has(x))o++;if(o>mo)mo=o}
       const sc=mo*10+c.reduce((a,x)=>a+used[x],0);
       if(sc<bs){bs=sc;best=c}
     }
-    best.forEach(x=>used[x]++);cols.push(best.sort((a,b)=>a-b));
+    // çok nadir: dengeli aday bulunamazsa filtreye uyan herhangi bir yeni kolon
+    for(let t=0;!best&&t<20000;t++){const c=shuf(Array.from({length:80},(_,i)=>i+1)).slice(0,10).sort((a,b)=>a-b);if((!filt||passF(c))&&!seen.has(c.join()))best=c}
+    if(!best)throw Error('Kolon üretilemedi');
+    seen.add(best.join());best.forEach(x=>used[x]++);cols.push(best);
   }
   return cols.slice(start);
 }
