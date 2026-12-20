@@ -50,6 +50,13 @@ th{color:var(--mut);font-weight:500}
 .tot b{display:block;font-size:18px}
 #msg{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ac);color:#1a1326;font-weight:700;padding:10px 16px;border-radius:12px;display:none;max-width:90vw;z-index:9}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ln);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 10px}.chips i{font-style:normal;background:var(--bg);border-radius:6px;padding:2px 7px;font-weight:600;font-size:14px}
+.h{color:#ffb86b}.c{color:#7fb8ff}
+.bar{height:8px;border-radius:4px;background:var(--ac);display:inline-block;vertical-align:middle}
+#btT{font-size:13px}#btT td,#btT th{padding:5px 2px;text-align:center}#btT td:first-child,#btT th:first-child{text-align:left}
+#anT td,#anT th{text-align:center;padding:5px 2px}
+.prog{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:8px}.prog div{height:100%;width:0;background:var(--ok)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -57,8 +64,9 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <main>
 <h1>On Numara 30</h1>
 <p class="mut" style="margin:4px 0 0">Her çekiliş için 30 dengeli kolon • Pazartesi ve Cuma 20:00</p>
+<nav><a href="#sKupon">Kupon</a><a href="#sSonuc">Sonuç</a><a href="#sAnaliz">Analiz</a><a href="#sBt">Backtest</a><a href="#sGecmis">Geçmiş</a></nav>
 
-<section>
+<section id="sKupon">
 <div class="next">
 <div><span class="mut">Sıradaki çekiliş</span><b id="nextTxt">–</b></div>
 <button id="genBtn" type="button">30 kolon üret</button>
@@ -70,10 +78,11 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <button class="gh" id="addBtn" type="button">+ Kolon ekle</button>
 <button class="gh" id="regenBtn" type="button">Yeniden üret</button>
 </div>
+<div id="cpDist" class="mut" style="margin-top:8px"></div>
 <div class="cols" id="cpCols"></div>
 </section>
 
-<section>
+<section id="sSonuc">
 <h2>Sonuç gir ve kontrol et</h2>
 <div class="grid2">
 <div><label for="resNo">Çekiliş no</label><input id="resNo" inputmode="numeric"></div>
@@ -85,12 +94,46 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <div id="resOut" style="margin-top:10px"></div>
 </section>
 
-<section>
+<section id="sGecmis">
 <h2>Kuponlarım</h2>
 <div class="tot" id="tot"></div>
 <div class="scroll" style="margin-top:10px"><table id="hist"></table></div>
 <p class="mut">Satıra dokununca o kuponun kolonları ve sonucu açılır. İkramiye tutarını Milli Piyango'daki sonuçtan girebilirsin.</p>
 <div id="histDetail"></div>
+</section>
+
+<section id="sAnaliz">
+<h2>Sayı analizi</h2>
+<p class="mut" id="anInfo" style="margin:0"></p>
+<div class="grid2">
+<div><label for="anWin">Sıcak/soğuk için dönem</label><select id="anWin"><option value="10">Son 10 çekiliş</option><option value="20" selected>Son 20 çekiliş</option><option value="50">Son 50 çekiliş</option><option value="0">Tüm çekilişler</option></select></div>
+<div><label for="anSort">Sıralama</label><select id="anSort"><option value="n">Numaraya göre</option><option value="hot">En çok çıkan</option><option value="cold">En az çıkan</option><option value="gap">En uzun süredir çıkmayan</option></select></div>
+</div>
+<div id="anTop" style="margin-top:10px"></div>
+<div class="scroll"><table id="anT"></table></div>
+<p class="mut"><span class="h">Sıcak</span> / <span class="c">soğuk</span>: seçilen dönemde beklenenden belirgin fazla / az çıkan sayılar. Bu sadece geçmişi anlatır; bir sayının sonraki çekilişte çıkma ihtimali her zaman 22/80 = %27,5'tir.</p>
+</section>
+
+<section id="sBt">
+<h2>Geriye dönük test (backtest)</h2>
+<p class="mut" style="margin:0">İlk 20 çekiliş öğrenme verisi olur. 21. çekilişten itibaren her çekiliş için <b>sadece o güne kadarki sonuçlarla</b> kolon üretilir ve gerçek sonuçla karşılaştırılır. Üç yöntem aynı koşullarda yarışır: sıcak/soğuk ağırlıklı <b>karma</b> yöntem, uygulamanın <b>dengeli</b> yöntemi ve tamamen <b>rastgele</b> kolonlar.</p>
+<div class="grid2">
+<div><label for="btCols">Çekiliş başına kolon</label><select id="btCols"><option>5</option><option>10</option><option>20</option><option>30</option><option selected>50</option></select></div>
+<div><label for="btRep">Tekrar sayısı</label><select id="btRep"><option>1</option><option selected>5</option><option>10</option><option>20</option></select></div>
+</div>
+<details><summary>Karma yöntem ağırlıkları</summary>
+<div class="grid2">
+<div><label for="w10">Son 10 çekiliş (%)</label><input id="w10" type="number" inputmode="numeric" value="10"></div>
+<div><label for="w20">Son 20 çekiliş (%)</label><input id="w20" type="number" inputmode="numeric" value="35"></div>
+<div><label for="w50">Son 50 çekiliş (%)</label><input id="w50" type="number" inputmode="numeric" value="25"></div>
+<div><label for="wAll">Genel sıklık (%)</label><input id="wAll" type="number" inputmode="numeric" value="20"></div>
+<div><label for="wGap">Gecikme (%)</label><input id="wGap" type="number" inputmode="numeric" value="10"></div>
+</div>
+<p class="mut">Bu ağırlıklar ChatGPT tarifindeki başlangıç değerleridir, kanıtlanmış bir üstünlük değildir.</p>
+</details>
+<div class="row"><button id="btRun" type="button">Testi çalıştır</button></div>
+<div class="prog" id="btProg" style="display:none"><div></div></div>
+<div id="btOut" style="margin-top:10px"></div>
 </section>
 
 <section>
@@ -180,7 +223,7 @@ function renderNext(){
   $('nextTxt').textContent=`No ${cur.no} • ${GUN[cur.date.getDay()]} ${fmt(cur.date)}`;
   const cp=S.coupons[cur.no];
   $('genBtn').textContent=cp?'Kuponu göster':`${S.nCols||30} kolon üret`;
-  if(cp)showCoupon(cur.no);else{$('cpCols').innerHTML='';$('cpActs').style.display='none';$('cpInfo').textContent='Bu çekiliş için henüz kupon üretilmedi.'}
+  if(cp)showCoupon(cur.no);else{$('cpCols').innerHTML='';$('cpDist').innerHTML='';$('cpActs').style.display='none';$('cpInfo').textContent='Bu çekiliş için henüz kupon üretilmedi.'}
 }
 let shown=null;
 function showCoupon(no){
@@ -188,7 +231,7 @@ function showCoupon(no){
   const d=drawOf(no),set=d?new Set(d[2]):null;
   const pr=parseFloat(cp.price)||0;
   $('cpInfo').textContent=`Çekiliş ${no} • ${cp.cols.length} kolon • ${new Set(cp.cols.flat()).size}/80 numara kullanıldı`+(pr?` • maliyet ${money(pr*cp.cols.length)}`:'')+(d?' • sonuç girildi':'');
-  $('cpActs').style.display='flex';$('regenBtn').style.display=d?'none':'';$('addBtn').style.display=d?'none':'';
+  renderDist(no);$('cpActs').style.display='flex';$('regenBtn').style.display=d?'none':'';$('addBtn').style.display=d?'none':'';
   $('cpCols').innerHTML=cp.cols.map((c,i)=>{const h=set?c.filter(x=>set.has(x)).length:null;const w=h!==null&&(h>=6||h===0);return `<div class="col${w?' w':''}"><b>${i+1}</b><span>${c.map(x=>`<i class="${set&&set.has(x)?'y':''}">${x}</i>`).join('')}</span><em>${h===null?'':h+' bildi'}</em></div>`}).join('');
 }
 function makeCoupon(no){
@@ -229,7 +272,7 @@ $('resSave').addEventListener('click',()=>{
     $('resOut').innerHTML=`<p style="margin:0"><b>${w.length?w.length+' kolon ikramiye kazandı: ':'İkramiyeli kolon yok.'}</b>${esc(w.map(([i,h])=>`Kolon ${i} (${h} bilen)`).join(', '))}</p><p class="mut">En iyi kolon: ${Math.max(...hs)} bilen. İkramiye tutarını Kuponlarım bölümünden girebilirsin.</p>`;
     showCoupon(no)}
   else $('resOut').innerHTML=`<p class="mut">Çekiliş ${no} kaydedildi. Bu çekiliş için kupon yok.</p>`;
-  renderNext();renderHist();fillRes();renderInfo();
+  renderNext();renderHist();fillRes();renderInfo();renderAnalysis();
 });
 
 /* geçmiş */
@@ -250,6 +293,78 @@ $('hist').addEventListener('click',e=>{const tr=e.target.closest('tr[data-no]');
   $('hDel').onclick=()=>{if(!confirm(`Çekiliş ${no} kuponu silinsin mi?`))return;delete S.coupons[no];save();$('histDetail').innerHTML='';renderHist();renderNext()};
 });
 
+/* sonuç dağılımı (kupon altında) */
+function renderDist(no){
+  const cp=S.coupons[no],d=drawOf(no),el=$('cpDist');if(!cp||!d){el.innerHTML='';return}
+  const set=new Set(d[2]),c=Array(11).fill(0);cp.cols.forEach(col=>c[col.filter(x=>set.has(x)).length]++);
+  el.innerHTML='<b style="color:var(--ink)">Sonuç dağılımı:</b> '+c.map((v,i)=>v?`${i} bilen: <b style="color:${i>=6||i===0?'var(--ok)':'var(--ink)'}">${v}</b>`:'').filter(Boolean).join(' • ')+' <br>Renkli numaralar tutanlar, sönük olanlar tutmayanlar.';
+}
+
+/* analiz */
+function stats(H){
+  const n=H.length,o={};
+  for(let x=1;x<=80;x++){let gap=n;for(let i=n-1;i>=0;i--)if(H[i].has(x)){gap=n-1-i;break}
+    const cnt=w=>{let c=0;for(let i=Math.max(0,n-w);i<n;i++)if(H[i].has(x))c++;return c};
+    o[x]={l10:cnt(10),l20:cnt(20),l50:cnt(50),all:cnt(n),gap}}
+  return o;
+}
+function renderAnalysis(){
+  const H=S.draws.map(d=>new Set(d[2])),n=H.length,st=stats(H),last=S.draws[n-1];
+  const w=+$('anWin').value,W=w?Math.min(w,n):n,key=w?{10:'l10',20:'l20',50:'l50'}[w]:'all';
+  const exp=W*22/80,sd=Math.sqrt(W*(22/80)*(58/80));
+  const cls=x=>{const z=(st[x][key]-exp)/sd;return z>=1.5?['h','sıcak']:z<=-1.5?['c','soğuk']:['','normal']};
+  $('anInfo').textContent=`${n} çekiliş • son: No ${last[0]}, ${last[1]} • ${n*22} sayı incelendi. Seçilen dönemde bir sayının beklenen çıkışı ${exp.toFixed(1).replace('.',',')} kez.`;
+  const by=f=>Array.from({length:80},(_,i)=>i+1).sort(f).slice(0,10);
+  const hot=by((a,b)=>st[b][key]-st[a][key]||a-b),cold=by((a,b)=>st[a][key]-st[b][key]||a-b),gap=by((a,b)=>st[b].gap-st[a].gap||a-b);
+  const chips=(t,a,f)=>`<div class="mut">${t}</div><div class="chips">${a.map(x=>`<i>${x} <span class="mut">${f(x)}</span></i>`).join('')}</div>`;
+  $('anTop').innerHTML=chips('En çok çıkan 10 (seçilen dönem)',hot,x=>st[x][key])+chips('En az çıkan 10 (seçilen dönem)',cold,x=>st[x][key])+chips('En uzun süredir çıkmayan 10',gap,x=>st[x].gap+' çek.');
+  const so=$('anSort').value,ord=Array.from({length:80},(_,i)=>i+1);
+  if(so==='hot')ord.sort((a,b)=>st[b][key]-st[a][key]||a-b);else if(so==='cold')ord.sort((a,b)=>st[a][key]-st[b][key]||a-b);else if(so==='gap')ord.sort((a,b)=>st[b].gap-st[a].gap||a-b);
+  $('anT').innerHTML=`<tr><th>No</th><th>Son 10</th><th>Son 20</th><th>Son 50</th><th>Tümü</th><th>Oran</th><th>Kaç çek. yok</th><th>Durum</th></tr>`+ord.map(x=>{const s=st[x],[c,l]=cls(x);return `<tr><td><b>${x}</b></td><td>${s.l10}</td><td>${s.l20}</td><td>${s.l50}</td><td>${s.all}</td><td>%${(s.all/n*100).toFixed(1).replace('.',',')}</td><td>${s.gap}</td><td class="${c}">${l}</td></tr>`}).join('');
+}
+$('anWin').addEventListener('change',renderAnalysis);$('anSort').addEventListener('change',renderAnalysis);
+
+/* backtest */
+function karmaCols(H,m,W){
+  const st=stats(H),keys=['l10','l20','l50','all','gap'],nm={};
+  keys.forEach(k=>{let lo=1e9,hi=-1e9;for(let x=1;x<=80;x++){lo=Math.min(lo,st[x][k]);hi=Math.max(hi,st[x][k])}nm[k]=x=>hi>lo?(st[x][k]-lo)/(hi-lo):.5});
+  const tw=keys.reduce((a,k)=>a+W[k],0)||1,sc=[];for(let x=1;x<=80;x++)sc[x]=keys.reduce((a,k)=>a+W[k]*nm[k](x),0)/tw;
+  const cols=[],seen=new Set();let guard=0;
+  while(cols.length<m&&guard++<m*50){const pool=Array.from({length:80},(_,i)=>i+1),c=[];
+    for(let j=0;j<10;j++){const ws=pool.map(x=>Math.exp(4*sc[x]));let t=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;while(i<ws.length-1&&(t-=ws[i])>0)i++;c.push(pool[i]);pool.splice(i,1)}
+    c.sort((a,b)=>a-b);const k=c.join();if(!seen.has(k)){seen.add(k);cols.push(c)}}
+  return cols;
+}
+function randCols(m){const cols=[],seen=new Set();while(cols.length<m){const c=shuf(Array.from({length:80},(_,i)=>i+1)).slice(0,10).sort((a,b)=>a-b),k=c.join();if(!seen.has(k)){seen.add(k);cols.push(c)}}return cols}
+let btBusy=false;
+$('btRun').addEventListener('click',()=>{
+  if(btBusy)return;const D=S.draws.map(d=>new Set(d[2])),N=D.length;if(N<25){toast('En az 25 çekiliş gerekli');return}
+  const m=+$('btCols').value,R=+$('btRep').value,pc=v=>Math.max(0,parseFloat(v)||0);
+  const W={l10:pc($('w10').value),l20:pc($('w20').value),l50:pc($('w50').value),all:pc($('wAll').value),gap:pc($('wGap').value)};
+  const M=['karma','dengeli','rastgele'],res={};M.forEach(k=>res[k]={dist:Array(11).fill(0),sum:0,cnt:0,max:0,per:[]});
+  btBusy=true;$('btRun').disabled=true;$('btProg').style.display='block';const bar=$('btProg').firstChild;$('btOut').innerHTML='<p class="mut">Test çalışıyor…</p>';
+  let t=20;
+  const step=()=>{const t0=performance.now();
+    while(t<N&&performance.now()-t0<40){const H=D.slice(0,t),tg=D[t];const ps={karma:0,dengeli:0,rastgele:0};
+      for(let r=0;r<R;r++){const g={karma:karmaCols(H,m,W),dengeli:generate(m,true),rastgele:randCols(m)};
+        M.forEach(k=>g[k].forEach(c=>{let h=0;for(const x of c)if(tg.has(x))h++;const o=res[k];o.dist[h]++;o.sum+=h;o.cnt++;if(h>o.max)o.max=h;ps[k]+=h}))}
+      M.forEach(k=>res[k].per.push(ps[k]/(R*m)));t++}
+    bar.style.width=((t-20)/(N-20)*100)+'%';
+    if(t<N)setTimeout(step,0);else{btBusy=false;$('btRun').disabled=false;$('btProg').style.display='none';showBt(res,N-20,m,R)}};
+  setTimeout(step,0);
+});
+function showBt(res,T,m,R){
+  const f=(v,d=2)=>v.toFixed(d).replace('.',','),name={karma:'Karma (sıcak/soğuk)',dengeli:'Dengeli (uygulama)',rastgele:'Rastgele'};
+  const ci=(a,b)=>{const d=a.map((x,i)=>x-b[i]),n=d.length,mu=d.reduce((s,x)=>s+x,0)/n,sd=Math.sqrt(d.reduce((s,x)=>s+(x-mu)**2,0)/(n-1)),e=1.96*sd/Math.sqrt(n);return [mu,mu-e,mu+e]};
+  const sh={karma:'Karma',dengeli:'Dengeli',rastgele:'Rastgele'};const row=k=>{const o=res[k],dd=o.dist;return `<tr><td><b>${sh[k]}</b></td><td>${dd[0]}</td><td>${dd[1]}</td><td>${dd[2]}</td><td>${dd[3]}</td><td>${dd[4]}</td><td>${dd.slice(5).reduce((a,b)=>a+b,0)}</td><td><b>${f(o.sum/o.cnt)}</b></td><td>${o.max}</td></tr>`};
+  const verdict=(k)=>{const [mu,lo,hi]=ci(res[k].per,res.rastgele.per);const sig=lo>0?'<span class="pos">rastgeleden anlamlı şekilde iyi</span>':hi<0?'<span class="neg">rastgeleden anlamlı şekilde kötü</span>':'rastgeleden <b>ayırt edilemiyor</b>';
+    return `<p style="margin:6px 0"><b>${name[k]}</b> − Rastgele: ${mu>=0?'+':''}${f(mu,3)} sayı/kolon (%95 güven aralığı ${f(lo,3)} … ${f(hi,3)}) → ${sig}</p>`};
+  $('btOut').innerHTML=`<p class="mut" style="margin:0">${T} çekiliş test edildi • yöntem başına ${T*m*R} kolon (${m} kolon × ${R} tekrar) • beklenen ortalama 2,75</p>
+<div class="scroll" style="margin-top:8px"><table id="btT"><tr><th>Yöntem</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5+</th><th>Ort.</th><th>En iyi</th></tr>${['karma','dengeli','rastgele'].map(row).join('')}</table></div>
+${verdict('karma')}${verdict('dengeli')}
+<p class="mut">Güven aralığı sıfırı kapsıyorsa fark tesadüften ayırt edilemez. Testi tekrar çalıştırınca sonuçlar biraz değişir; bu rastgeleliğin doğası. Ağırlıkları değiştirip deneyebilirsin, ama çok deneyip en iyisini seçmek de tesadüfen iyi görünen bir ayar bulmaya yol açar.</p>`;
+}
+
 /* ayarlar */
 $('nCols').value=S.nCols||30;$('price').value=S.price||'';$('fOn').checked=S.fOn!==false;
 $('nCols').addEventListener('change',()=>{S.nCols=Math.max(1,Math.min(100,parseInt($('nCols').value)||30));$('nCols').value=S.nCols;save();renderNext()});
@@ -260,7 +375,7 @@ $('bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target
 
 function renderInfo(){const l=S.draws[S.draws.length-1];$('dataInfo').textContent=`Kayıtlı çekiliş: ${S.draws.length} (son: No ${l[0]}, ${l[1]}).`}
 
-renderNext();fillRes();renderHist();renderInfo();
+renderNext();fillRes();renderHist();renderInfo();renderAnalysis();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
